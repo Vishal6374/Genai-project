@@ -1,154 +1,1678 @@
-<!doctype html><meta charset="utf-8" /><meta
-  name="viewport"
-  content="width=device-width,initial-scale=1"
-/>
-<title>Placement Prep Assistant</title>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elevate AI — Intelligence Engine</title>
+
 <style>
-  body {
-    margin: 0;
-    background: #eef2f7;
-    color: #14213d;
-    font:
-      16px/1.5 Verdana,
-      sans-serif;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #080b14;
+  --panel: #101725;
+  --panel2: #141e30;
+  --border: rgba(255,255,255,.085);
+  --text: #edf2ff;
+  --muted: #8290a8;
+  --gold: #f5c66a;
+  --blue: #7294ff;
+  --purple: #a78bfa;
+  --green: #4bd5a0;
+  --red: #ff737d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* BACKGROUND */
+
+.background {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.grid-bg {
+  position: absolute;
+  inset: 0;
+  opacity: .13;
+  background-image:
+    linear-gradient(rgba(125,150,200,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(125,150,200,.08) 1px,transparent 1px);
+  background-size: 55px 55px;
+  mask-image: linear-gradient(to bottom,black,transparent);
+}
+
+.glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  filter: blur(130px);
+  opacity: .13;
+}
+
+.glow.one {
+  background: #465cff;
+  top: -300px;
+  left: 15%;
+}
+
+.glow.two {
+  background: #873dff;
+  right: -300px;
+  bottom: -300px;
+}
+
+/* INTRO */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #080b14;
+  display: grid;
+  place-items: center;
+  transition: .8s;
+}
+
+.intro.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.intro-content {
+  text-align: center;
+}
+
+.intro-logo {
+  font: 700 34px 'Space Grotesk';
+  letter-spacing: -2px;
+}
+
+.intro-logo span {
+  color: var(--gold);
+}
+
+.intro-line {
+  height: 2px;
+  width: 170px;
+  margin: 20px auto;
+  background: #273349;
+  overflow: hidden;
+}
+
+.intro-line::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--gold);
+  animation: introLoad 1s infinite;
+}
+
+@keyframes introLoad {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
+}
+
+/* APP */
+
+.app {
+  max-width: 1440px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 25px 4.5%;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: .8s;
+}
+
+.app.ready {
+  opacity: 1;
+  transform: none;
+}
+
+/* HEADER */
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 23px;
+  border-bottom: 1px solid var(--border);
+  animation: enter .7s both;
+}
+
+.logo {
+  font: 700 24px 'Space Grotesk';
+  letter-spacing: -1.5px;
+}
+
+.logo span {
+  color: var(--gold);
+}
+
+.logo small {
+  display: block;
+  font: 500 9px 'DM Sans';
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-top: 2px;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: rgba(255,255,255,.025);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--green);
+}
+
+/* HERO */
+
+.hero {
+  padding: 27px 0 25px;
+  animation: enter .7s .1s both;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.hero h1 {
+  font: 600 clamp(27px,3.5vw,39px) 'Space Grotesk';
+  letter-spacing: -1.8px;
+}
+
+.hero h1 span {
+  color: var(--gold);
+}
+
+.hero p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.7;
+}
+
+/* MAIN GRID */
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(300px,.85fr) minmax(360px,1.15fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.panel {
+  background: linear-gradient(145deg,#131d2e,#0e1726);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  overflow: hidden;
+  animation: enter .8s .2s both;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 19px 21px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header h2 {
+  font: 600 15px 'Space Grotesk';
+}
+
+.panel-header p {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.panel-tag {
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  color: var(--gold);
+  background: rgba(245,198,106,.08);
+  border: 1px solid rgba(245,198,106,.14);
+}
+
+.panel-body {
+  padding: 21px;
+}
+
+/* FORM */
+
+.field {
+  margin-bottom: 16px;
+}
+
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 7px;
+  color: #d5dced;
+}
+
+input, select, textarea {
+  width: 100%;
+  color: var(--text);
+  background: #0a1220;
+  border: 1px solid #26344b;
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 12px;
+  outline: none;
+  transition: .25s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245,198,106,.08);
+}
+
+select option {
+  background: #101725;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 91px;
+  line-height: 1.6;
+}
+
+.field small {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 5px;
+  display: block;
+}
+
+.two-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.submit-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 13px;
+  background: linear-gradient(110deg,#f5c66a,#e7a941);
+  color: #151923;
+  font-size: 12px;
+  font-weight: 800;
+  transition: .3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.submit-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  transform: skewX(-20deg);
+}
+
+.submit-btn:hover::before {
+  animation: shine .8s;
+}
+
+@keyframes shine {
+  to { left: 150%; }
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(245,198,106,.17);
+}
+
+.submit-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+/* RIGHT PANEL */
+
+.result-panel {
+  min-height: 480px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.result-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.empty-state {
+  min-height: 430px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 25px;
+}
+
+.empty-icon {
+  font-size: 35px;
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  background: #1b2940;
+  border: 1px solid #344866;
+  border-radius: 18px;
+  margin-bottom: 20px;
+  color: var(--gold);
+  animation: floatIcon 3s infinite ease-in-out;
+}
+
+@keyframes floatIcon {
+  50% { transform: translateY(-8px) rotate(5deg); }
+}
+
+.empty-state h3 {
+  font: 600 17px 'Space Grotesk';
+}
+
+.empty-state p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  max-width: 250px;
+  margin-top: 8px;
+}
+
+/* BLACK HOLE EXPERIENCE */
+
+.loading-view {
+  display: none;
+  height: 100%;
+  min-height: 430px;
+  padding: 10px 20px 18px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.loading-view.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeIn .4s both;
+}
+
+.universe {
+  position: relative;
+  width: min(100%,380px);
+  height: 290px;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+
+.space-glow {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(0,0,0,1) 20%,
+    rgba(44,28,112,.35) 42%,
+    rgba(64,101,255,.16) 58%,
+    transparent 72%);
+  filter: blur(7px);
+  animation: pulseGlow 2s infinite alternate;
+}
+
+@keyframes pulseGlow {
+  to {
+    transform: translate(-50%,-50%) scale(1.18);
+    opacity: .7;
   }
-  header {
-    background: #14213d;
-    color: #fff;
-    padding: 18px 24px;
-    border-bottom: 6px solid #ffc43d;
+}
+
+.blackhole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 105px;
+  height: 105px;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle,#000 47%,#080713 52%,transparent 68%);
+  box-shadow:
+    0 0 22px 8px rgba(111,81,255,.2),
+    0 0 45px 13px rgba(63,121,255,.12);
+  z-index: 3;
+}
+
+.horizon {
+  position: absolute;
+  inset: -12px;
+  border: 2px solid transparent;
+  border-top-color: #b8a1ff;
+  border-bottom-color: #638bff;
+  border-radius: 50%;
+  transform: rotate(-25deg) scaleY(.38);
+  box-shadow: 0 0 15px #755aff;
+  animation: rotateHole 2s linear infinite;
+}
+
+.horizon.two {
+  inset: -19px;
+  transform: rotate(55deg) scaleY(.38);
+  border-top-color: #4bd5ff;
+  border-bottom-color: #ae75ff;
+  animation-duration: 3s;
+  animation-direction: reverse;
+}
+
+@keyframes rotateHole {
+  to { rotate: 360deg; }
+}
+
+/* PARTICLES */
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #b8a1ff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #9c80ff;
+  animation: particleOrbit 3s linear infinite;
+}
+
+.particle:nth-child(1) { top: 15%; left: 35%; }
+.particle:nth-child(2) { top: 75%; left: 27%; animation-delay:-1s; }
+.particle:nth-child(3) { top: 25%; right: 25%; animation-delay:-2s; }
+.particle:nth-child(4) { bottom: 15%; right: 30%; animation-delay:-.5s; }
+.particle:nth-child(5) { top: 50%; left: 15%; animation-delay:-1.5s; }
+.particle:nth-child(6) { top: 55%; right: 12%; animation-delay:-2.5s; }
+
+@keyframes particleOrbit {
+  0% { transform: translate(0,0) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(35px,-35px) scale(0); opacity: 0; }
+}
+
+/* SOURCE ORBIT */
+
+.source {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(18,29,50,.96);
+  border: 1px solid rgba(145,165,255,.25);
+  box-shadow: 0 4px 20px rgba(0,0,0,.3);
+  z-index: 5;
+  white-space: nowrap;
+  --tx: 0px;
+  --ty: 0px;
+}
+
+.source.mcp {
+  color: #8db5ff;
+  top: 13%;
+  left: 5%;
+}
+
+.source.docs {
+  color: #d1adff;
+  top: 16%;
+  right: 5%;
+}
+
+.source.web {
+  color: #72e1c1;
+  bottom: 16%;
+  left: 7%;
+}
+
+.source.faq {
+  color: var(--gold);
+  bottom: 12%;
+  right: 7%;
+}
+
+.source.absorb {
+  animation: absorb .9s cubic-bezier(.5,0,.8,.3) forwards;
+}
+
+@keyframes absorb {
+  0% {
+    opacity: 1;
+    transform: scale(1);
   }
-  h1 {
-    margin: 0;
-    font:
-      700 28px Georgia,
-      serif;
+  70% {
+    opacity: .9;
   }
-  main {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 24px;
-    padding: 24px;
-    max-width: 1100px;
-    margin: auto;
+  100% {
+    opacity: 0;
+    transform: translate( var(--tx),var(--ty)) scale(.05) rotate(120deg);
   }
-  label {
-    display: block;
-    margin-bottom: 12px;
+}
+
+/* DOCUMENT EMERGENCE */
+
+.generated-document {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  width: 67px;
+  height: 86px;
+  background: linear-gradient(145deg,#fff,#d5dcf1);
+  color: #26365b;
+  border-radius: 5px;
+  padding: 12px 9px;
+  transform: translate(-50%,-50%) scale(0) rotate(-25deg);
+  opacity: 0;
+  box-shadow: 0 0 30px rgba(126,146,255,.6);
+}
+
+.generated-document.show {
+  animation: documentAppear 1.2s cubic-bezier(.15,.8,.2,1) forwards;
+}
+
+@keyframes documentAppear {
+  0% {
+    opacity: 0;
+    transform: translate(-50%,-50%) scale(0) rotate(-35deg);
   }
-  input,
-  select,
-  textarea {
-    box-sizing: border-box;
-    width: 100%;
-    font: inherit;
-    padding: 8px;
-    border: 1px solid #8a94a8;
+  55% {
+    opacity: 1;
+    transform: translate(-50%,-50%) scale(1.2) rotate(8deg);
   }
-  button {
-    font: inherit;
-    padding: 10px 20px;
-    background: #14213d;
-    color: #fff;
-    border: 0;
-    cursor: pointer;
+  75% {
+    transform: translate(-50%,-50%) scale(.95) rotate(-3deg);
   }
-  #out {
-    background: #fff;
+  100% {
+    opacity: 1;
+    transform: translate(-50%,-50%) scale(1) rotate(0);
+  }
+}
+
+.document-line {
+  height: 4px;
+  background: #8392ae;
+  margin: 7px 0;
+  border-radius: 5px;
+}
+
+.document-line:first-child {
+  width: 65%;
+  background: #526cbb;
+}
+
+.document-line:nth-child(3) {
+  width: 75%;
+}
+
+.document-line:nth-child(4) {
+  width: 45%;
+}
+
+.document-check {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: #07150e;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+/* LOADING TEXT */
+
+.loading-info {
+  margin-top: auto;
+  width: 100%;
+}
+
+.loading-info h3 {
+  font: 600 16px 'Space Grotesk';
+  margin-bottom: 7px;
+}
+
+.loading-info p {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.loading-track {
+  height: 3px;
+  background: #26344b;
+  border-radius: 10px;
+  margin: 17px auto 9px;
+  max-width: 300px;
+  overflow: hidden;
+}
+
+.loading-track span {
+  display: block;
+  height: 100%;
+  width: 30%;
+  background: linear-gradient(90deg,var(--blue),var(--purple),var(--gold));
+  animation: progress 2s ease-in-out infinite;
+}
+
+@keyframes progress {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(440%); }
+}
+
+.source-counter {
+  color: #7486a5;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+/* ANSWER */
+
+.answer-view {
+  display: none;
+  height: 100%;
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.answer-view.active {
+  display: block;
+  animation: answerEnter .55s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes answerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.answer-view::-webkit-scrollbar {
+  width: 4px;
+}
+
+.answer-view::-webkit-scrollbar-thumb {
+  background: #394b69;
+  border-radius: 10px;
+}
+
+.answer-status {
+  display: inline-flex;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  padding: 7px 10px;
+  border-radius: 5px;
+  margin-bottom: 16px;
+}
+
+.answer-status.success {
+  background: rgba(75,213,160,.1);
+  color: var(--green);
+}
+
+.answer-status.error {
+  background: rgba(255,115,125,.1);
+  color: var(--red);
+}
+
+.answer-text {
+  color: #dce5f5;
+  font-size: 12px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.result-section {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 16px;
+}
+
+.result-section h4 {
+  font: 600 10px 'Space Grotesk';
+  margin-bottom: 11px;
+  color: #cbd6e9;
+  letter-spacing: .5px;
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.skill {
+  font-size: 9px;
+  color: var(--green);
+  padding: 6px 9px;
+  border: 1px solid rgba(75,213,160,.15);
+  background: rgba(75,213,160,.07);
+  border-radius: 5px;
+}
+
+.skill.missing {
+  color: var(--red);
+  border-color: rgba(255,115,125,.15);
+  background: rgba(255,115,125,.07);
+}
+
+.mcp-item {
+  color: var(--muted);
+  font-size: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.citation {
+  padding: 12px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin-top: 9px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #aab8ce;
+}
+
+.citation strong {
+  color: var(--gold);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.citation a {
+  display: inline-block;
+  color: #91aaff;
+  margin-top: 5px;
+  text-decoration: none;
+}
+
+.citation a:hover {
+  text-decoration: underline;
+}
+
+.answer-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 17px;
+}
+
+.copy-btn {
+  padding: 8px 12px;
+  background: #1a2a41;
+  color: #dce5f5;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 10px;
+}
+
+.copy-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* FOOTER */
+
+footer {
+  text-align: center;
+  padding: 21px 0 5px;
+  color: #58657b;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+/* ANIMATIONS */
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 800px) {
+  .app {
     padding: 20px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
   }
-  .no {
-    border-left: 8px solid #b3261e;
+
+  .content {
+    grid-template-columns: 1fr;
   }
-  blockquote {
-    margin: 10px 0;
-    padding-left: 12px;
-    border-left: 3px solid #ffc43d;
-    font-size: 14px;
+
+  .result-panel {
+    min-height: 470px;
   }
+
+  .result-body {
+    min-height: 400px;
+  }
+
+  .answer-view {
+    max-height: 450px;
+  }
+}
+
+@media(max-width: 480px) {
+  .app {
+    padding: 15px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+
+  .hero p {
+    font-size: 11px;
+  }
+
+  .panel-body {
+    padding: 16px;
+  }
+
+  .panel-header {
+    padding: 15px;
+  }
+
+  .two-fields {
+    gap: 9px;
+  }
+
+  .source {
+    font-size: 8px;
+    padding: 6px;
+  }
+
+  .universe {
+    transform: scale(.88);
+    transform-origin: center;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
 </style>
+</head>
+
+<body>
+
+<div class="intro" id="intro">
+  <div class="intro-content">
+    <div class="intro-logo">ELEVATE<span>.</span>AI</div>
+    <div class="intro-line"></div>
+    <p style="font-size:9px;color:#77849b;letter-spacing:2px">
+      INITIALIZING INTELLIGENCE ENGINE
+    </p>
+  </div>
+</div>
+
+<div class="background">
+  <div class="grid-bg"></div>
+  <div class="glow one"></div>
+  <div class="glow two"></div>
+</div>
+
+<div class="app" id="app">
+
 <header>
-  <h1>Placement and interview prep</h1>
-  Company rules come from the job descriptions and FAQ; skill prep can also include Wikimedia definitions.
+  <div class="logo">
+    ELEVATE<span>.</span>AI
+    <small>INTELLIGENCE ENGINE</small>
+  </div>
+
+  <div class="system-status">
+    <span class="status-dot"></span>
+    SYSTEM OPERATIONAL
+  </div>
 </header>
-<main>
-  <form id="f">
-    <label
-      >Role<select name="jd_id">
-        <option value="">Choose a role</option>
-      </select></label
-    >
-    <label
-      >Your skills, separated by commas<input
-        name="skills"
-        value="Python, SQL, Git"
-    /></label>
-    <label
-      >CGPA<input name="cgpa" type="number" step="0.01" min="0" max="10"
-    /></label>
-    <label
-      >Active backlogs<input name="backlogs" type="number" min="0"
-    /></label>
-    <label
-      >Question<textarea name="question" rows="4" required>
-Am I eligible, and what is my skill gap?</textarea
-      >
-    </label>
-    <button>Ask</button>
-  </form>
-  <div id="out" aria-live="polite">Choose a role and ask a question.</div>
+
+<section class="hero">
+  <div class="eyebrow">✦ YOUR CAREER. YOUR INTELLIGENCE.</div>
+  <h1>Think ahead. <span>Get placement ready.</span></h1>
+  <p>
+    An intelligent assistant that connects company documents,
+    external resources and technical knowledge to guide your career.
+  </p>
+</section>
+
+<main class="content">
+
+<!-- LEFT: FORM -->
+
+<section class="panel">
+
+  <div class="panel-header">
+    <div>
+      <h2>Candidate Profile</h2>
+      <p>Provide your placement information</p>
+    </div>
+    <span class="panel-tag">YOUR INPUT</span>
+  </div>
+
+  <div class="panel-body">
+
+    <form id="f">
+
+      <div class="field">
+        <label>Target Job Role</label>
+        <select name="jd_id" required>
+          <option value="">Select a role</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Technical Skills</label>
+        <input
+          name="skills"
+          value="Python, SQL, Git"
+          placeholder="Python, React, SQL..."
+        >
+        <small>Separate skills using commas.</small>
+      </div>
+
+      <div class="two-fields">
+
+        <div class="field">
+          <label>CGPA</label>
+          <input
+            name="cgpa"
+            type="number"
+            min="0"
+            max="10"
+            step="0.01"
+            placeholder="8.5"
+          >
+        </div>
+
+        <div class="field">
+          <label>Active Backlogs</label>
+          <input
+            name="backlogs"
+            type="number"
+            min="0"
+            placeholder="0"
+          >
+        </div>
+
+      </div>
+
+      <div class="field">
+        <label>Your Question</label>
+        <textarea
+          name="question"
+          required
+          placeholder="Ask about eligibility, skills, interview preparation..."
+        >Am I eligible, and what is my skill gap?</textarea>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" type="submit">
+        <span id="buttonText">✧ Analyse My Profile &nbsp; →</span>
+      </button>
+
+    </form>
+
+  </div>
+</section>
+
+<!-- RIGHT: AI RESPONSE -->
+
+<section class="panel result-panel">
+
+  <div class="panel-header">
+    <div>
+      <h2>Intelligence Output</h2>
+      <p>Multi-source AI analysis</p>
+    </div>
+    <span class="panel-tag">AI ENGINE</span>
+  </div>
+
+  <div class="result-body">
+
+    <!-- EMPTY -->
+
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">✧</div>
+      <h3>Waiting for your input</h3>
+      <p>
+        Your AI intelligence engine is ready.
+        Submit your details to begin analysing.
+      </p>
+    </div>
+
+    <!-- BLACK HOLE LOADING -->
+
+    <div class="loading-view" id="loadingView">
+
+      <div class="universe">
+
+        <div class="space-glow"></div>
+
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+
+        <div class="blackhole">
+          <div class="horizon"></div>
+          <div class="horizon two"></div>
+        </div>
+
+        <div class="source mcp" id="srcMcp">⚙ MCP SERVERS</div>
+        <div class="source docs" id="srcDocs">▤ DOCUMENTS</div>
+        <div class="source web" id="srcWeb">◎ WEB</div>
+        <div class="source faq" id="srcFaq">◇ FAQ</div>
+
+        <div class="generated-document" id="generatedDoc">
+          <div class="document-line"></div>
+          <div class="document-line"></div>
+          <div class="document-line"></div>
+          <div class="document-line"></div>
+          <div class="document-check">✓</div>
+        </div>
+
+      </div>
+
+      <div class="loading-info">
+        <h3 id="loadingTitle">Connecting intelligence sources</h3>
+        <p id="loadingDescription">
+          Discovering relevant knowledge and resources...
+        </p>
+
+        <div class="loading-track">
+          <span></span>
+        </div>
+
+        <div class="source-counter" id="sourceCounter">
+          INITIALIZING SOURCE DISCOVERY
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ANSWER -->
+
+    <div class="answer-view" id="answerView">
+
+      <div id="answerStatus" class="answer-status success">
+        ✦ ANALYSIS COMPLETED
+      </div>
+
+      <div class="answer-text" id="answer"></div>
+
+      <div id="skillsContainer"></div>
+      <div id="mcpContainer"></div>
+      <div id="citationsContainer"></div>
+
+      <div class="answer-footer">
+        <button class="copy-btn" id="copyBtn">◫ Copy Answer</button>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
 </main>
+
+<footer>
+  ELEVATE AI &nbsp;·&nbsp; INTELLIGENCE BEYOND INFORMATION
+</footer>
+
+</div>
+
 <script>
-  fetch("/jds")
-    .then((r) => r.json())
-    .then((d) => {
-      for (const [k, v] of Object.entries(d)) f.jd_id.add(new Option(v, k));
-    });
-  const add = (tag, text) => {
-    const e = document.createElement(tag);
-    e.textContent = text;
-    out.append(e);
-    return e;
-  };
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    out.textContent = "Checking...";
-    const b = Object.fromEntries(new FormData(f));
-    b.cgpa = b.cgpa || null;
-    b.backlogs = b.backlogs || null;
-    try {
-      const r = await fetch("/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(b),
-      });
-      if (!r.ok) throw 0;
-      const d = await r.json();
-      out.textContent = "";
-      out.className = d.refused ? "no" : "";
-      if (d.refused) add("h3", "Refused: not in the documents");
-      add("p", d.answer);
-      if (d.matched.length || d.missing.length) {
-        add("p", "You have: " + (d.matched.join(", ") || "none"));
-        add("p", "You are missing: " + (d.missing.join(", ") || "none"));
-      }
-      for (const m of d.mcp)
-        add("p", 'MCP lookup "' + m.term + '": ' + m.status);
-      if (d.citations.length) add("h3", "Sources");
-      for (const c of d.citations) {
-        const q = add("blockquote", c.source + ": " + c.snippet);
-        if (c.url) {
-          const a = document.createElement("a");
-          a.href = c.url;
-          a.textContent = " Open page";
-          q.append(a);
-        }
-      }
-    } catch {
-      out.textContent =
-        "Could not get an answer. Check that the server is running, then ask again.";
+
+/* ELEMENTS */
+
+const f = document.getElementById("f");
+const app = document.getElementById("app");
+const intro = document.getElementById("intro");
+
+const emptyState = document.getElementById("emptyState");
+const loadingView = document.getElementById("loadingView");
+const answerView = document.getElementById("answerView");
+
+const submitBtn = document.getElementById("submitBtn");
+const buttonText = document.getElementById("buttonText");
+
+const loadingTitle = document.getElementById("loadingTitle");
+const loadingDescription = document.getElementById("loadingDescription");
+const sourceCounter = document.getElementById("sourceCounter");
+
+/* INITIAL ENTRY */
+
+window.addEventListener("load", () => {
+
+  setTimeout(() => {
+    intro.classList.add("hide");
+    app.classList.add("ready");
+  }, 1000);
+
+});
+
+/* LOAD ROLES */
+
+async function loadRoles() {
+
+  const select = f.elements.jd_id;
+
+  try {
+
+    const response = await fetch("/jds");
+
+    if (!response.ok) throw new Error("Failed");
+
+    const data = await response.json();
+
+    for (const [key, value] of Object.entries(data)) {
+      select.add(new Option(value, key));
     }
-  };
+
+  } catch (error) {
+
+    console.error("Role loading failed:", error);
+
+  }
+
+}
+
+loadRoles();
+
+/* BLACK HOLE ANIMATION */
+
+let animationTimers = [];
+
+function clearAnimationTimers() {
+  animationTimers.forEach(clearTimeout);
+  animationTimers = [];
+}
+
+function later(callback, delay) {
+  const timer = setTimeout(callback, delay);
+  animationTimers.push(timer);
+}
+
+function resetSources() {
+
+  ["srcMcp", "srcDocs", "srcWeb", "srcFaq"].forEach(id => {
+
+    const element = document.getElementById(id);
+
+    element.classList.remove("absorb");
+    element.style.opacity = "";
+    element.style.transform = "";
+
+  });
+
+  const doc = document.getElementById("generatedDoc");
+  doc.classList.remove("show");
+
+}
+
+function startBlackHole() {
+
+  clearAnimationTimers();
+  resetSources();
+
+  loadingView.classList.add("active");
+  emptyState.style.display = "none";
+  answerView.classList.remove("active");
+
+  const stages = [
+    {
+      time: 0,
+      title: "Discovering intelligence sources",
+      desc: "Connecting to relevant knowledge providers...",
+      counter: "01 / SOURCE DISCOVERY"
+    },
+    {
+      time: 1300,
+      title: "Pulling in external knowledge",
+      desc: "MCP servers and websites are being processed...",
+      counter: "02 / MCP & WEB RETRIEVAL"
+    },
+    {
+      time: 2700,
+      title: "Extracting document intelligence",
+      desc: "Searching company documents, FAQs and requirements...",
+      counter: "03 / DOCUMENT ANALYSIS"
+    },
+    {
+      time: 4100,
+      title: "Synthesizing information",
+      desc: "Combining retrieved information into a unified response...",
+      counter: "04 / KNOWLEDGE SYNTHESIS"
+    },
+    {
+      time: 5500,
+      title: "Generating your analysis",
+      desc: "Preparing your personalised placement insights...",
+      counter: "05 / RESPONSE GENERATION"
+    }
+  ];
+
+  stages.forEach(stage => {
+
+    later(() => {
+
+      loadingTitle.textContent = stage.title;
+      loadingDescription.textContent = stage.desc;
+      sourceCounter.textContent = stage.counter;
+
+    }, stage.time);
+
+  });
+
+  // Source particles get pulled into the black hole.
+
+  const sources = [
+    ["srcMcp", 1050, 0, 0],
+    ["srcDocs", 1800, 0, 0],
+    ["srcWeb", 2450, 0, 0],
+    ["srcFaq", 3100, 0, 0]
+  ];
+
+  sources.forEach(([id, time]) => {
+
+    later(() => {
+
+      const el = document.getElementById(id);
+
+      const hole = document.querySelector(".blackhole");
+      const sourceRect = el.getBoundingClientRect();
+      const holeRect = hole.getBoundingClientRect();
+
+      const x = holeRect.left + holeRect.width / 2 -
+        (sourceRect.left + sourceRect.width / 2);
+
+      const y = holeRect.top + holeRect.height / 2 -
+        (sourceRect.top + sourceRect.height / 2);
+
+      el.style.setProperty("--tx", x + "px");
+      el.style.setProperty("--ty", y + "px");
+
+      el.classList.add("absorb");
+
+    }, time);
+
+  });
+
+  // Document materializes from the black hole.
+
+  later(() => {
+
+    document.getElementById("generatedDoc").classList.add("show");
+
+    loadingTitle.textContent = "Knowledge successfully synthesized";
+    loadingDescription.textContent = "Your intelligence report is taking shape.";
+    sourceCounter.textContent = "KNOWLEDGE SYNTHESIS COMPLETE";
+
+  }, 4300);
+
+}
+
+/* STOP ANIMATION */
+
+function stopBlackHole() {
+  clearAnimationTimers();
+  loadingView.classList.remove("active");
+}
+
+/* SAFE ELEMENT CREATOR */
+
+function addElement(parent, tag, value, className = "") {
+
+  const element = document.createElement(tag);
+
+  element.textContent = value;
+
+  if (className) element.className = className;
+
+  parent.appendChild(element);
+
+  return element;
+
+}
+
+/* SKILLS */
+
+function displaySkills(matched = [], missing = []) {
+
+  const container = document.getElementById("skillsContainer");
+
+  container.replaceChildren();
+
+  if (matched.length) {
+
+    const section = addElement(container, "div", "", "result-section");
+
+    addElement(section, "h4", "✓ MATCHED SKILLS");
+
+    const list = addElement(section, "div", "", "skill-list");
+
+    matched.forEach(skill => {
+      addElement(list, "span", skill, "skill");
+    });
+
+  }
+
+  if (missing.length) {
+
+    const section = addElement(container, "div", "", "result-section");
+
+    addElement(section, "h4", "↗ SKILLS TO DEVELOP");
+
+    const list = addElement(section, "div", "", "skill-list");
+
+    missing.forEach(skill => {
+      addElement(list, "span", skill, "skill missing");
+    });
+
+  }
+
+}
+
+/* MCP */
+
+function displayMCP(items = []) {
+
+  const container = document.getElementById("mcpContainer");
+
+  container.replaceChildren();
+
+  if (!items.length) return;
+
+  const section = addElement(container, "div", "", "result-section");
+
+  addElement(section, "h4", "EXTERNAL LOOKUPS");
+
+  items.forEach(item => {
+
+    addElement(
+      section,
+      "div",
+      `⚙ ${item.term}: ${item.status}`,
+      "mcp-item"
+    );
+
+  });
+
+}
+
+/* CITATIONS */
+
+function displayCitations(items = []) {
+
+  const container = document.getElementById("citationsContainer");
+
+  container.replaceChildren();
+
+  if (!items.length) return;
+
+  const section = addElement(container, "div", "", "result-section");
+
+  addElement(section, "h4", "SOURCE REFERENCES");
+
+  items.forEach(item => {
+
+    const citation = addElement(section, "div", "", "citation");
+
+    addElement(citation, "strong", item.source || "Reference");
+
+    addElement(citation, "div", item.snippet || "");
+
+    if (item.url) {
+
+      try {
+
+        const url = new URL(item.url, location.origin);
+
+        if (["http:", "https:"].includes(url.protocol)) {
+
+          const link = document.createElement("a");
+
+          link.href = url.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Explore source ↗";
+
+          citation.appendChild(link);
+
+        }
+
+      } catch (error) {
+        console.warn("Invalid source URL");
+      }
+
+    }
+
+  });
+
+}
+
+/* SUBMIT */
+
+f.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (!f.reportValidity()) return;
+
+  const body = Object.fromEntries(new FormData(f));
+
+  body.cgpa = body.cgpa || null;
+  body.backlogs = body.backlogs || null;
+
+  submitBtn.disabled = true;
+  buttonText.textContent = "◌ Processing your request...";
+
+  startBlackHole();
+
+  try {
+
+    const response = await fetch("/chat", {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify(body)
+
+    });
+
+    if (!response.ok) {
+      throw new Error("Server error");
+    }
+
+    const data = await response.json();
+
+    if (!data || typeof data.answer !== "string") {
+      throw new Error("Invalid response format");
+    }
+
+    // Give the document emergence a moment to finish,
+    // even if the backend responds quickly.
+
+    await new Promise(resolve => setTimeout(resolve, 1200));
+
+    stopBlackHole();
+
+    const status = document.getElementById("answerStatus");
+
+    status.className = data.refused
+      ? "answer-status error"
+      : "answer-status success";
+
+    status.textContent = data.refused
+      ? "⚠ OUTSIDE DOCUMENT SCOPE"
+      : "✦ ANALYSIS COMPLETED";
+
+    document.getElementById("answer").textContent = data.answer;
+
+    displaySkills(data.matched || [], data.missing || []);
+    displayMCP(data.mcp || []);
+    displayCitations(data.citations || []);
+
+    answerView.scrollTop = 0;
+
+    answerView.classList.remove("active");
+
+    void answerView.offsetWidth;
+
+    answerView.classList.add("active");
+
+  } catch (error) {
+
+    console.error(error);
+
+    stopBlackHole();
+
+    document.getElementById("answerStatus").className =
+      "answer-status error";
+
+    document.getElementById("answerStatus").textContent =
+      "⚠ CONNECTION ERROR";
+
+    document.getElementById("answer").textContent =
+      "Unable to retrieve your analysis. Please check your server connection and try again.";
+
+    document.getElementById("skillsContainer").replaceChildren();
+    document.getElementById("mcpContainer").replaceChildren();
+    document.getElementById("citationsContainer").replaceChildren();
+
+    answerView.classList.remove("active");
+
+    void answerView.offsetWidth;
+
+    answerView.classList.add("active");
+
+  } finally {
+
+    submitBtn.disabled = false;
+    buttonText.textContent = "✧ Analyse My Profile →";
+
+  }
+
+});
+
+/* COPY */
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+
+  const text = document.getElementById("answer").textContent;
+  const button = document.getElementById("copyBtn");
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    button.textContent = "✓ Copied";
+
+    setTimeout(() => {
+      button.textContent = "◫ Copy Answer";
+    }, 1800);
+
+  } catch {
+
+    button.textContent = "Copy unavailable";
+
+  }
+
+});
+
 </script>
+
+</body>
+</html>
