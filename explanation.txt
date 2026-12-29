@@ -1,0 +1,217 @@
+PLACEMENT PREP ASSISTANT
+========================
+
+PURPOSE
+-------
+This is a small, rule-based placement preparation web app. It answers eligibility,
+role skill-gap, preparation, and technical-definition questions. Company-specific
+rules come from the sample job descriptions and FAQ. Wikimedia definitions are
+added through an MCP server for technical questions. No language model is used
+to generate answers.
+
+PROJECT DIRECTORIES AND FILES
+-----------------------------
+
+Project root
+------------
+
+README.md
+  Setup and run instructions, demo questions, architecture notes, and team
+  presentation assignments.
+
+explanation.txt
+  This file: describes the project files and the end-to-end workflow.
+
+requirements.txt
+  Python dependencies: FastAPI and Uvicorn for the web app, Pydantic for request
+  validation, the MCP SDK for client/server communication, httpx, pypdf for PDF
+  extraction, and ReportLab for generating the sample PDF.
+
+.gitignore
+  Excludes the local virtual environment, Python bytecode caches, and .env files
+  from Git.
+
+.venv/
+  Local Python virtual environment created during setup. It contains the project
+  interpreter and installed packages; it is generated locally and is not
+  application source.
+
+.git/
+  Git's internal version-control metadata. Do not edit its contents manually.
+
+backend/
+--------
+
+backend/__init__.py
+  Marks backend as a Python package.
+
+backend/main.py
+  FastAPI application and answer logic.
+  - At startup, reads all job-description Markdown files and extracts FAQ text
+    from the first page of the PDF.
+  - GET / serves the frontend.
+  - GET /jds returns available job-role IDs and names.
+  - POST /chat validates a question and builds an answer with citations.
+  - Eligibility uses role thresholds and company rules from the local documents.
+  - Skill-gap and prep answers compare entered skills against the selected role;
+    they can add up to three relevant MCP definitions.
+  - Salary and date questions are refused. Unmatched questions are not invented.
+
+data/
+-----
+
+data/company_faq.pdf
+  Fictional company FAQ. It contains the general CGPA rule, backlog and batch
+  requirements, interview rounds, preparation advice, and notes that salary and
+  interview dates are not provided.
+
+data/jds/
+  Contains 24 fictional role descriptions. Each Markdown file provides the role
+  name, required skills, nice-to-have skills, and eligibility threshold:
+
+  jd_01_backend_python_engineer.md       Backend Python Engineer
+  jd_02_java_backend_developer.md       Java Backend Developer
+  jd_03_frontend_react_developer.md     Frontend React Developer
+  jd_04_full_stack_developer.md         Full Stack Developer
+  jd_05_data_analyst.md                 Data Analyst
+  jd_06_data_engineer.md                Data Engineer
+  jd_07_machine_learning_engineer.md   Machine Learning Engineer
+  jd_08_devops_engineer.md              DevOps Engineer
+  jd_09_cloud_engineer.md               Cloud Engineer
+  jd_10_qa_automation_engineer.md       QA Automation Engineer
+  jd_11_android_developer.md            Android Developer
+  jd_12_ios_developer.md                iOS Developer
+  jd_13_cybersecurity_analyst.md        Cybersecurity Analyst
+  jd_14_embedded_software_engineer.md   Embedded Software Engineer
+  jd_15_site_reliability_engineer.md    Site Reliability Engineer
+  jd_16_database_administrator.md       Database Administrator
+  jd_17_business_analyst.md             Business Analyst
+  jd_18_ui_ux_designer.md                UI UX Designer
+  jd_19_game_developer.md               Game Developer
+  jd_20_blockchain_developer.md          Blockchain Developer
+  jd_21_generative_ai_engineer.md        Generative AI Engineer
+  jd_22_technical_support_engineer.md    Technical Support Engineer
+  jd_23_salesforce_developer.md          Salesforce Developer
+  jd_24_systems_software_engineer.md     Systems Software Engineer
+
+frontend/
+---------
+
+frontend/index.html
+  Plain HTML, CSS, and JavaScript interface. It loads roles from /jds, submits
+  questions and profile details to /chat, and displays the answer, matched and
+  missing skills, MCP lookup statuses, and citations. No Node.js build is needed.
+
+mcp_server/
+-----------
+
+mcp_server/__init__.py
+  Marks mcp_server as a Python package.
+
+mcp_server/client.py
+  MCP client used by the backend. It starts docs_mcp.py as a subprocess using
+  stdio, initializes an MCP session, calls the definition tool, and returns the
+  result to the application.
+
+mcp_server/docs_mcp.py
+  MCP server. Its lookup_skill_definition tool normalizes terms, checks the
+  local cache, and otherwise asks Wikimedia's MediaWiki API for a plain-text
+  introduction. It rejects missing, empty, or disambiguation results and returns
+  a source URL with successful definitions.
+
+mcp_server/cache.json
+  Persistent local cache of successful definitions and their source URLs. Cached
+  entries allow later lookups to work without another Wikimedia request.
+
+scripts/
+--------
+
+scripts/make_data.py
+  Regenerates all 24 fictional job descriptions and the sample FAQ PDF. Running
+  it overwrites those generated data files.
+
+scripts/warm_cache.py
+  Tries a predefined set of common technical terms against the MCP server so
+  their definitions are available in the local cache. Internet access is needed
+  for terms that are not already cached.
+
+tests/
+------
+
+tests/run_eval.py
+  Runs 15 representative questions covering eligibility, skills, preparation,
+  definitions, refusals, and unsupported questions. It prints a pass/fail line
+  for each case and exits with a failure status if any case fails.
+
+Other generated directories
+---------------------------
+
+__pycache__/
+  Python bytecode cache created when modules are imported or compiled. It is
+  disposable and is ignored by Git.
+
+
+END-TO-END WORKFLOW
+-------------------
+
+1. Setup
+   From the project root, create and activate a virtual environment, install
+   dependencies, and optionally warm the definition cache:
+
+       python -m venv .venv
+       .venv\Scripts\activate
+       pip install -r requirements.txt
+       python scripts/warm_cache.py
+       python tests/run_eval.py
+
+2. Start the web app
+   Run:
+
+       uvicorn backend.main:app
+
+   Uvicorn imports backend.main. During import, the app reads the job-description
+   files and extracts FAQ text into memory. The browser loads frontend/index.html
+   from http://127.0.0.1:8000.
+
+3. Load available roles
+   The page requests GET /jds. The backend returns the role IDs and display names
+   so the user can choose the relevant job description.
+
+4. Submit a question
+   The page sends the selected role, question, skills, CGPA, and backlog count as
+   JSON to POST /chat.
+
+5. Route the question
+   The backend first refuses questions about salary or dates. Otherwise, it
+   identifies the selected role and looks for eligibility, skill-gap, prep, or
+   definition intent.
+
+   - Eligibility: compares the supplied CGPA and backlog count to the selected
+     job description, then cites the job description and relevant FAQ rules.
+     External definitions do not decide company eligibility.
+   - Skill gap: compares the user's comma-separated skills with the selected
+     role's required skills, lists matched and missing skills, and cites the JD.
+   - Prep: includes the role requirements and relevant FAQ interview/preparation
+     guidance.
+   - Technical definitions: skill-gap and prep answers can look up up to three
+     missing skills through MCP. If there are no missing skills during prep, the
+     first three required skills are looked up instead. A direct definition
+     question also uses MCP.
+   - Other questions: tries a simple keyword match against the local FAQ and
+     job descriptions; it refuses when there is no adequate match.
+
+6. Perform an MCP definition lookup
+   The backend calls mcp_server/client.py. The client connects to
+   mcp_server/docs_mcp.py over stdio and requests a definition. The MCP server
+   checks cache.json first. On a cache miss, it calls Wikimedia, stores a
+   successful summary and source URL in cache.json, and returns the result.
+   Lookup failures do not replace the local company-rule answer.
+
+7. Render the answer and sources
+   The backend returns the answer, citations, and any matched/missing skills or
+   MCP statuses. The frontend renders those values and links to external source
+   pages when available.
+
+8. Verify behavior
+   Run python tests/run_eval.py from the project root. The evaluation currently
+   covers 15 questions and should report 15/15 passed.
