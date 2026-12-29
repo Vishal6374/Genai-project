@@ -53,8 +53,10 @@ backend/main.py
   - GET /jds returns available job-role IDs and names.
   - POST /chat validates a question and builds an answer with citations.
   - Eligibility uses role thresholds and company rules from the local documents.
+    It only evaluates the 2027 graduation requirement when the user provides a
+    graduation year; otherwise, it asks for the missing information.
   - Skill-gap and prep answers compare entered skills against the selected role;
-    they can add up to three relevant MCP definitions.
+    they can add up to three relevant MCP definitions, each with a prep plan.
   - Salary and date questions are refused. Unmatched questions are not invented.
 
 data/
@@ -99,8 +101,10 @@ frontend/
 
 frontend/index.html
   Plain HTML, CSS, and JavaScript interface. It loads roles from /jds, submits
-  questions and profile details to /chat, and displays the answer, matched and
-  missing skills, MCP lookup statuses, and citations. No Node.js build is needed.
+  questions and profile details, including an optional graduation year, to
+  /chat. It displays the answer, matched and missing skills, MCP lookup statuses,
+  citations, and an individual definition/prep-plan bubble for each skill.
+  No Node.js build is needed.
 
 mcp_server/
 -----------
@@ -178,8 +182,9 @@ END-TO-END WORKFLOW
    so the user can choose the relevant job description.
 
 4. Submit a question
-   The page sends the selected role, question, skills, CGPA, and backlog count as
-   JSON to POST /chat.
+   The page sends the selected role, question, skills, CGPA, backlog count, and
+   optional graduation year as JSON to POST /chat. Batch eligibility is not
+   assumed; the user must provide a graduation year in the profile or question.
 
 5. Route the question
    The backend first refuses questions about salary or dates. Otherwise, it
@@ -187,7 +192,9 @@ END-TO-END WORKFLOW
    definition intent.
 
    - Eligibility: compares the supplied CGPA and backlog count to the selected
-     job description, then cites the job description and relevant FAQ rules.
+     job description and checks whether the supplied graduation year is 2027.
+     If graduation year is missing, the result is undetermined rather than
+     assuming the user's batch. The answer cites the job description and FAQ.
      External definitions do not decide company eligibility.
    - Skill gap: compares the user's comma-separated skills with the selected
      role's required skills, lists matched and missing skills, and cites the JD.
@@ -195,8 +202,10 @@ END-TO-END WORKFLOW
      guidance.
    - Technical definitions: skill-gap and prep answers can look up up to three
      missing skills through MCP. If there are no missing skills during prep, the
-     first three required skills are looked up instead. A direct definition
-     question also uses MCP.
+     first three required skills are looked up instead. Each successful
+     definition is rendered in its own bubble with a focused prep plan and
+     source link. A direct definition question also uses MCP and displays its
+     definition and prep plan in a bubble.
    - Other questions: tries a simple keyword match against the local FAQ and
      job descriptions; it refuses when there is no adequate match.
 
@@ -208,10 +217,12 @@ END-TO-END WORKFLOW
    Lookup failures do not replace the local company-rule answer.
 
 7. Render the answer and sources
-   The backend returns the answer, citations, and any matched/missing skills or
-   MCP statuses. The frontend renders those values and links to external source
-   pages when available.
+   The backend returns the answer, citations, matched/missing skills, MCP
+   statuses, and successful skill definitions. The frontend renders each skill
+   definition in its own bubble alongside a focused prep plan and source link.
 
 8. Verify behavior
    Run python tests/run_eval.py from the project root. The evaluation currently
-   covers 15 questions and should report 15/15 passed.
+   covers 17 questions, including explicit and missing graduation-year cases
+   and the per-skill definition/prep-plan response, and should report 17/17
+   passed.

@@ -842,6 +842,42 @@ textarea {
   border-bottom: 1px solid var(--border);
 }
 
+.skill-definition-card {
+  padding: 13px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 9px;
+}
+
+.skill-definition-card h5 {
+  color: var(--gold);
+  font: 600 12px 'Space Grotesk';
+  margin-bottom: 9px;
+}
+
+.skill-definition-card p {
+  color: #aab8ce;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.skill-definition-card strong {
+  color: #dce5f5;
+}
+
+.skill-definition-card a {
+  display: inline-block;
+  color: #91aaff;
+  margin-top: 8px;
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.skill-definition-card a:hover {
+  text-decoration: underline;
+}
+
 .citation {
   padding: 12px;
   background: rgba(255,255,255,.025);
@@ -1048,6 +1084,19 @@ footer {
       </div>
 
       <div class="field">
+        <label>Graduation Year</label>
+        <input
+          name="graduation_year"
+          type="number"
+          min="2000"
+          max="2100"
+          step="1"
+          placeholder="2027"
+        >
+        <small>Enter this to check batch eligibility; it is not assumed.</small>
+      </div>
+
+      <div class="field">
         <label>Technical Skills</label>
         <input
           name="skills"
@@ -1189,6 +1238,7 @@ footer {
       <div class="answer-text" id="answer"></div>
 
       <div id="skillsContainer"></div>
+      <div id="skillDefinitionsContainer"></div>
       <div id="mcpContainer"></div>
       <div id="citationsContainer"></div>
 
@@ -1462,6 +1512,51 @@ function displaySkills(matched = [], missing = []) {
 
 }
 
+function displaySkillDefinitions(items = []) {
+
+  const container = document.getElementById("skillDefinitionsContainer");
+
+  container.replaceChildren();
+
+  if (!items.length) return;
+
+  const section = addElement(container, "div", "", "result-section");
+
+  addElement(section, "h4", "SKILL DEFINITIONS & PREP PLANS");
+
+  items.forEach(item => {
+
+    const card = addElement(section, "article", "", "skill-definition-card");
+
+    addElement(card, "h5", item.term);
+    const definition = addElement(card, "p", "", "skill-definition-text");
+    addElement(definition, "strong", "Definition: ");
+    definition.append(document.createTextNode(item.definition));
+
+    const plan = addElement(card, "p", "", "skill-prep-plan");
+    addElement(plan, "strong", "Prep plan: ");
+    plan.append(document.createTextNode(item.prep_plan));
+
+    if (item.source_url) {
+      try {
+        const url = new URL(item.source_url, location.origin);
+        if (["http:", "https:"].includes(url.protocol)) {
+          const link = document.createElement("a");
+          link.href = url.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Definition source ↗";
+          card.appendChild(link);
+        }
+      } catch (error) {
+        console.warn("Invalid skill definition URL");
+      }
+    }
+
+  });
+
+}
+
 /* MCP */
 
 function displayMCP(items = []) {
@@ -1552,6 +1647,7 @@ f.addEventListener("submit", async event => {
 
   body.cgpa = body.cgpa || null;
   body.backlogs = body.backlogs || null;
+  body.graduation_year = body.graduation_year || null;
 
   submitBtn.disabled = true;
   buttonText.textContent = "◌ Processing your request...";
@@ -1602,6 +1698,7 @@ f.addEventListener("submit", async event => {
     document.getElementById("answer").textContent = data.answer;
 
     displaySkills(data.matched || [], data.missing || []);
+    displaySkillDefinitions(data.skill_definitions || []);
     displayMCP(data.mcp || []);
     displayCitations(data.citations || []);
 
@@ -1629,6 +1726,7 @@ f.addEventListener("submit", async event => {
       "Unable to retrieve your analysis. Please check your server connection and try again.";
 
     document.getElementById("skillsContainer").replaceChildren();
+    document.getElementById("skillDefinitionsContainer").replaceChildren();
     document.getElementById("mcpContainer").replaceChildren();
     document.getElementById("citationsContainer").replaceChildren();
 

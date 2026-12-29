@@ -32,6 +32,7 @@ class Ask(BaseModel):
     skills: str = ""
     cgpa: float | None = None
     backlogs: int | None = None
+    graduation_year: int | None = None
 
 def cite(source, snippet, url=None):
     return {"source": source, "snippet": snippet, "url": url}
@@ -53,7 +54,8 @@ def jds():
 @app.post("/chat")
 def chat(a: Ask):
     q = a.question.lower().strip()
-    out = {"answer": "", "refused": False, "citations": [], "mcp": [], "matched": [], "missing": []}
+    out = {"answer": "", "refused": False, "citations": [], "mcp": [], "matched": [], "missing": [],
+           "skill_definitions": []}
     if BLOCKED.search(q):
         out.update(refused=True, answer="I can't answer that. Salary and interview or drive dates are not listed in the provided documents. Please ask the placement cell.",
                    citations=faq("not listed"))
@@ -69,7 +71,17 @@ def chat(a: Ask):
         if term in SKILLS or m.group(1) == "define":
             r = lookup(term)
             out["mcp"].append({"term": term, **r})
-            parts.append(f"{term}: {r['summary']}")
+            if r.get("status") in {"ok", "cached"}:
+                out["skill_definitions"].append({
+                    "term": term,
+                    "definition": r["summary"],
+                    "prep_plan": f"Review the fundamentals, complete a hands-on exercise with {term}, "
+                                 f"then explain how it applies to {jd['role'] if jd else 'your target role'}.",
+                    "source_url": r.get("source_url"),
+                })
+                parts.append(f"Definition and prep plan for {term} are shown below.")
+            else:
+                parts.append(f"{term}: {r['summary']}")
             if r.get("source_url"):
                 cites.append(cite("External MCP (Wikipedia)", r["summary"][:220], r["source_url"]))
 
@@ -82,15 +94,18 @@ def chat(a: Ask):
         cgpa = float((c.group(1) or c.group(2)).strip(".")) if c and (c.group(1) or c.group(2)).strip(".") else a.cgpa
         b = re.search(r"(\d+|no)\s+(?:active\s+)?(?:backlog|arrear)", q)
         backlogs = (0 if b.group(1) == "no" else int(b.group(1))) if b else a.backlogs
+        year = re.search(r"\b(20\d{2})\b", q)
+        graduation_year = int(year.group(1)) if year else a.graduation_year
         need = jd["cgpa"] if jd else 7.0
         name = jd["role"] if jd else "the general company rule"
-        if (cgpa is not None and cgpa < need) or (backlogs or 0) > 0:
+        if ((cgpa is not None and cgpa < need) or (backlogs or 0) > 0 or
+                (graduation_year is not None and graduation_year != 2027)):
             verdict = "Not eligible"
-        elif cgpa is None or backlogs is None:
-            verdict = "Cannot decide yet (enter both CGPA and backlogs)"
+        elif cgpa is None or backlogs is None or graduation_year is None:
+            verdict = "Cannot decide yet (provide CGPA, backlogs, and graduation year)"
         else:
-            verdict = "Eligible, provided you are in the 2027 batch"
-        parts.append(f"{verdict}. For {name}: minimum CGPA {need}, 0 active backlogs, 2027 batch.")
+            verdict = "Eligible"
+        parts.append(f"{verdict}. For {name}: minimum CGPA {need}, 0 active backlogs, graduating in 2027.")
         cites += [cite(f"{jid}.md #eligibility", jd["elig"])] if jd else faq("cgpa")
         cites += faq("batch") + faq("arrears")
 
@@ -109,17 +124,22 @@ def chat(a: Ask):
             if prep and not terms:
                 terms = jd["required"][:3]
             results = lookup_many(terms)
-            definitions = []
             for term, result in zip(terms, results):
                 out["mcp"].append({"term": term, **result})
                 if result.get("status") in {"ok", "cached"}:
                     summary = result.get("summary", "")
-                    definitions.append(f"{term}: {summary}")
+                    out["skill_definitions"].append({
+                        "term": term,
+                        "definition": summary,
+                        "prep_plan": f"Review the fundamentals, complete a hands-on exercise with {term}, "
+                                     f"then explain how it applies to the {jd['role']} role.",
+                        "source_url": result.get("source_url"),
+                    })
                     if result.get("source_url"):
                         cites.append(cite("External MCP (Wikimedia)", f"{term}: {summary[:220]}",
                                           result["source_url"]))
-            if definitions:
-                parts.append("Technical definitions from Wikimedia via MCP:\n" + "\n".join(definitions))
+            if out["skill_definitions"]:
+                parts.append("Skill definitions and focused prep plans are shown below.")
     if prep:
         hits = faq("interview rounds") + faq("preparation:")
         parts += [h["snippet"] for h in hits]
